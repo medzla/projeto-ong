@@ -211,6 +211,14 @@
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .funding-pillars-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .donation-box {
+    padding: 1.75rem 1.25rem;
+  }
+
   .form-card {
     padding: var(--space-6) var(--space-4);
   }

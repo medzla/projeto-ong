@@ -1,7 +1,9 @@
 /**
- * Script Principal - Instituto Esperança Viva
+ * Script Principal — Sítio de Convivência e Cuidado de Idosos
  * Controle de Tema (Dark/Light), Menu Mobile com Morphing, Modais Acessíveis e Toasts
  */
+
+let lastFocusedBeforeModal = null;
 
 // --------------------------------------------------------------------------
 // 1. Toast Notification Global
@@ -28,13 +30,25 @@ function showToast(title, message, type = 'success') {
   toast.className = `toast ${type}`;
   toast.setAttribute('role', 'status');
   toast.setAttribute('aria-live', 'polite');
-  toast.innerHTML = `
-    <div class="toast-icon" aria-hidden="true">${iconChar}</div>
-    <div class="toast-content">
-      <h5>${title}</h5>
-      <p>${message}</p>
-    </div>
-  `;
+
+  const iconDiv = document.createElement('div');
+  iconDiv.className = 'toast-icon';
+  iconDiv.setAttribute('aria-hidden', 'true');
+  iconDiv.textContent = iconChar;
+
+  const contentDiv = document.createElement('div');
+  contentDiv.className = 'toast-content';
+
+  const heading = document.createElement('h5');
+  heading.textContent = title;
+
+  const paragraph = document.createElement('p');
+  paragraph.textContent = message;
+
+  contentDiv.appendChild(heading);
+  contentDiv.appendChild(paragraph);
+  toast.appendChild(iconDiv);
+  toast.appendChild(contentDiv);
 
   toastContainer.appendChild(toast);
 
@@ -58,12 +72,13 @@ function showToast(title, message, type = 'success') {
 function openModal(modalId) {
   const modal = document.getElementById(modalId);
   if (!modal) return;
-  
+
+  lastFocusedBeforeModal = document.activeElement;
   modal.classList.add('active');
   modal.setAttribute('aria-hidden', 'false');
   document.body.style.overflow = 'hidden';
 
-  // Foco no botão de fechar para leitores de tela
+  // Foco no botão de fechar para leitores de tela e navegação por teclado
   const closeBtn = modal.querySelector('.modal-close-btn');
   if (closeBtn) closeBtn.focus();
 }
@@ -75,6 +90,11 @@ function closeModal(modalId) {
   modal.classList.remove('active');
   modal.setAttribute('aria-hidden', 'true');
   document.body.style.overflow = '';
+
+  if (lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === 'function') {
+    lastFocusedBeforeModal.focus();
+    lastFocusedBeforeModal = null;
+  }
 }
 
 // Fechamento de modal com tecla Escape ou clique fora
@@ -112,7 +132,7 @@ document.addEventListener('DOMContentLoaded', () => {
     themeToggleBtn.addEventListener('click', () => {
       const currentTheme = document.documentElement.getAttribute('data-theme');
       const newTheme = currentTheme === 'dark' ? 'light' : 'dark';
-      
+
       document.documentElement.setAttribute('data-theme', newTheme);
       localStorage.setItem('ong_theme', newTheme);
       themeToggleBtn.textContent = newTheme === 'dark' ? '☀️' : '🌙';
@@ -123,8 +143,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // --- Menu Mobile Drawer com Morphing Hamburger & Backdrop ---
   const mobileMenuBtn = document.getElementById('mobileMenuBtn');
   const mainNav = document.getElementById('mainNav');
-  
-  // Criar ou obter backdrop dinamicamente
+
   let navBackdrop = document.querySelector('.nav-backdrop');
   if (!navBackdrop) {
     navBackdrop = document.createElement('div');
@@ -136,7 +155,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const isOpen = mainNav.classList.toggle('open');
     mobileMenuBtn.classList.toggle('is-active', isOpen);
     navBackdrop.classList.toggle('show', isOpen);
-    mobileMenuBtn.setAttribute('aria-expanded', isOpen);
+    mobileMenuBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
     document.body.style.overflow = isOpen ? 'hidden' : '';
   };
 
@@ -144,11 +163,9 @@ document.addEventListener('DOMContentLoaded', () => {
     mobileMenuBtn.addEventListener('click', toggleMobileNav);
     navBackdrop.addEventListener('click', toggleMobileNav);
 
-    // Fechar ao clicar em links (exceto se for toggle de submenu)
     mainNav.querySelectorAll('.nav-link').forEach(link => {
-      link.addEventListener('click', (e) => {
+      link.addEventListener('click', () => {
         if (link.classList.contains('dropdown-toggle')) {
-          // No mobile ou desktop, clique no toggle abre ou fecha submenu
           return;
         }
         if (mainNav.classList.contains('open')) {
@@ -168,8 +185,7 @@ document.addEventListener('DOMContentLoaded', () => {
     toggleBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       const willBeOpen = !container.classList.contains('is-open');
-      
-      // Fechar outros dropdowns abertos
+
       dropdownContainers.forEach(other => {
         if (other !== container) {
           other.classList.remove('is-open');
@@ -233,14 +249,20 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // --- Contadores Numéricos Animados com IntersectionObserver ---
-  const counterElements = document.querySelectorAll('.metric-number');
+  // --- Contadores Numéricos Animados (apenas para elementos com data-target numérico) ---
+  const counterElements = document.querySelectorAll('.metric-number[data-target]');
   if (counterElements.length > 0) {
     const observer = new IntersectionObserver((entries, obs) => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
           const el = entry.target;
-          const targetNum = parseInt(el.getAttribute('data-target') || '0', 10);
+          const targetAttr = el.getAttribute('data-target');
+          const targetNum = parseInt(targetAttr || '', 10);
+          if (Number.isNaN(targetNum)) {
+            obs.unobserve(el);
+            return;
+          }
+
           const prefix = el.getAttribute('data-prefix') || '';
           const suffix = el.getAttribute('data-suffix') || '';
           const duration = 2000;
@@ -249,7 +271,6 @@ document.addEventListener('DOMContentLoaded', () => {
           const updateCounter = (currentTime) => {
             const elapsed = currentTime - startTime;
             const progress = Math.min(elapsed / duration, 1);
-            // Easing suave (easeOutExpo)
             const easeProgress = progress === 1 ? 1 : 1 - Math.pow(2, -10 * progress);
             const currentVal = Math.floor(easeProgress * targetNum);
 
@@ -271,18 +292,20 @@ document.addEventListener('DOMContentLoaded', () => {
     counterElements.forEach(counter => observer.observe(counter));
   }
 
-  // --- Identificar Página Ativa no Menu ---
+  // --- Identificar Página Ativa no Menu (com guarda para botões sem href) ---
   const currentPath = window.location.pathname.toLowerCase();
   const navLinks = document.querySelectorAll('.nav-link');
-  
+
   navLinks.forEach(link => {
-    const href = link.getAttribute('href').toLowerCase();
+    const rawHref = link.getAttribute('href');
+    if (!rawHref || rawHref.startsWith('#')) return;
+    const href = rawHref.toLowerCase();
     if (currentPath.endsWith(href) || (currentPath.endsWith('/') && href === 'index.html')) {
       link.classList.add('active');
     }
   });
 
-  // --- Suporte a Estados Visuais para Testes & Capturas Automatizadas ---
+  // --- Suporte a Estados Visuais para Testes (?state=...) ---
   const urlParams = new URLSearchParams(window.location.search);
   const testState = urlParams.get('state');
 
@@ -303,7 +326,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   } else if (testState === 'modal') {
     setTimeout(() => {
-      openModal('projectModal');
+      openModal('projectDetailModal');
     }, 150);
   }
 });

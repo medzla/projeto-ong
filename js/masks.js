@@ -60,7 +60,8 @@ document.addEventListener('DOMContentLoaded', () => {
         // Ajuste inteligente da posição do cursor
         const newLength = e.target.value.length;
         const diff = newLength - previousLength;
-        e.target.setSelectionRange(start + diff, start + diff);
+        const nextPos = Math.max(0, start + diff);
+        e.target.setSelectionRange(nextPos, nextPos);
       });
     }
   });

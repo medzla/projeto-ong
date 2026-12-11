@@ -56,7 +56,8 @@
 .hero-badges-trust {
   display: flex;
   align-items: center;
-  gap: 1.5rem;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
   padding-top: 1.5rem;
   border-top: 1px solid var(--border);
   width: 100%;
@@ -204,6 +205,7 @@
   margin-bottom: 1rem;
 }
 
+.pillar-card h3,
 .pillar-card h4 {
   font-size: 1.1rem;
   margin-bottom: 0.5rem;
@@ -259,6 +261,11 @@
   color: var(--accent);
   line-height: 1;
   margin-bottom: 0.5rem;
+}
+
+.metric-number.metric-keyword {
+  font-size: 1.85rem;
+  letter-spacing: -0.02em;
 }
 
 .metric-label {
@@ -404,6 +411,35 @@
   border-top: 1px solid var(--border);
 }
 
+.project-meta-box {
+  margin-bottom: 1.5rem;
+  padding: 0.9rem 1rem;
+  border-top: 1px solid var(--border);
+  background-color: var(--bg-subtle);
+  border-radius: var(--radius-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.project-meta-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.82rem;
+}
+
+.project-meta-row span {
+  color: var(--text-muted);
+}
+
+.project-meta-row strong {
+  color: var(--text-main);
+  font-weight: 600;
+  text-align: right;
+}
+
 .progress-labels {
   display: flex;
   justify-content: space-between;
@@ -443,8 +479,48 @@
   border-radius: var(--radius-lg);
   padding: 3rem;
   box-shadow: var(--shadow-lg);
-  max-width: 800px;
+  max-width: 840px;
   margin: 0 auto;
+}
+
+.funding-pillars-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1.25rem;
+  margin-bottom: 1.75rem;
+}
+
+.funding-pillar-card {
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  padding: 1.25rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.9rem;
+}
+
+.funding-pillar-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: var(--radius-sm);
+  background-color: var(--primary-light);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.25rem;
+  flex-shrink: 0;
+}
+
+.funding-pillar-card h3 {
+  font-size: 1rem;
+  margin-bottom: 0.35rem;
+}
+
+.funding-pillar-card p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.5;
 }
 
 .donation-amounts-grid {
@@ -717,14 +793,48 @@
 }
 
 /* Classes semânticas gerenciadas por JS */
-.form-group.is-valid .form-input {
+.form-group.is-valid .form-input,
+.form-group.is-valid .form-select {
   border-color: var(--success);
   background-color: var(--success-bg);
 }
 
-.form-group.is-invalid .form-input {
+.form-group.is-invalid .form-input,
+.form-group.is-invalid .form-select {
   border-color: var(--error);
   background-color: var(--error-bg);
+}
+
+/* Blocos condicionais de perfil (Enfermagem e Estudantes da Saúde) */
+.conditional-fields-box {
+  margin-top: 1.5rem;
+  padding: 1.5rem;
+  border-radius: var(--radius-md);
+  background-color: var(--bg-subtle);
+  border: 1px solid var(--primary);
+  border-left-width: 4px;
+}
+
+.conditional-fields-box[hidden] {
+  display: none !important;
+}
+
+.conditional-fields-header {
+  margin-bottom: 0.75rem;
+}
+
+.conditional-fields-header strong {
+  display: block;
+  font-family: var(--font-heading);
+  font-size: 0.98rem;
+  color: var(--primary);
+  margin-bottom: 0.25rem;
+}
+
+.conditional-fields-header p {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  line-height: 1.5;
 }
 
 .feedback-msg {
@@ -812,6 +922,11 @@
   box-shadow: var(--shadow-md);
 }
 
+.interest-checkbox-label input:focus-visible + .interest-custom-card {
+  outline: 3px solid var(--primary);
+  outline-offset: 3px;
+}
+
 /* Termos e Consentimento */
 .terms-box {
   background-color: var(--bg-subtle);
@@ -822,6 +937,11 @@
   display: flex;
   flex-direction: column;
   gap: 1rem;
+}
+
+.terms-box.is-invalid {
+  border-color: var(--error);
+  background-color: var(--error-bg);
 }
 
 .custom-checkbox-container {
